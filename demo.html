@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>車載前後車燈與三車型來車預警系統 | 大同大學資工系專題原型</title>
+<style>
+  :root{
+    --bg:#070b10; --panel:#0e151d; --panel2:#121c26; --line:#1e2b38;
+    --txt:#e6eef7; --dim:#8fa3b8; --cyan:#35d0e0; --amber:#ffb020;
+    --red:#ff4d4f; --green:#37d67a; --violet:#a78bfa;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(1200px 600px at 20% -10%,#12222e 0%,#070b10 55%);
+    color:var(--txt); font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    min-height:100%; padding:18px; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1500px;margin:0 auto}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+  .logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#0d3b45,#123040);border:1px solid #1d4a56;font-size:20px}
+  h1{font-size:19px;letter-spacing:.3px;font-weight:700}
+  .sub{font-size:12px;color:var(--dim);margin-top:3px}
+  .pill{margin-left:auto;font-size:12px;color:var(--cyan);border:1px solid #1d4a56;
+    background:#0d1f27;padding:7px 12px;border-radius:999px;white-space:nowrap}
+  .grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(340px,.85fr);gap:16px}
+  @media(max-width:1050px){.grid{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,#0f1822,#0b1219);border:1px solid var(--line);
+    border-radius:16px;padding:14px}
+  .card h2{font-size:13px;font-weight:700;color:#cfe0ef;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .card h2 .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+  .stage{position:relative;border-radius:12px;overflow:hidden;background:#000;border:1px solid #16232f}
+  #view{display:block;width:100%;height:auto;background:#000}
+  .hud{position:absolute;inset:0;pointer-events:none;padding:10px;display:flex;flex-direction:column;justify-content:space-between}
+  .hud-top{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+  .tag{font-size:11px;padding:4px 9px;border-radius:999px;background:rgba(6,12,18,.72);
+    border:1px solid #22323f;color:#a9c0d3;backdrop-filter:blur(6px)}
+  .tag.live{color:#7df0c0;border-color:#1d5a45}
+  .tag.live::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;
+    background:#37d67a;margin-right:6px;box-shadow:0 0 8px #37d67a;animation:pulse 1.4s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .legend{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .legend span{font-size:10.5px;padding:3px 8px;border-radius:999px;border:1px solid #22323f;
+    background:rgba(6,12,18,.7);display:inline-flex;align-items:center;gap:5px}
+  .legend i{width:7px;height:7px;border-radius:2px;display:inline-block}
+  .alert{position:absolute;left:12px;right:12px;bottom:12px;display:none;gap:10px;align-items:center;
+    padding:11px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(255,60,64,.92),rgba(190,20,40,.86));
+    border:1px solid #ff8080;box-shadow:0 8px 30px rgba(255,60,64,.28);animation:flash 1.1s infinite}
+  @keyframes flash{50%{filter:brightness(.82)}}
+  .alert.show{display:flex}
+  .alert .ic{font-size:20px}
+  .alert b{font-size:14px;display:block}
+  .alert small{font-size:11.5px;opacity:.92;display:block;margin-top:2px}
+  .alert .code{margin-left:auto;font-size:10px;letter-spacing:1.4px;opacity:.8;border:1px solid rgba(255,255,255,.45);
+    padding:3px 8px;border-radius:6px;white-space:nowrap}
+  .ctrls{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  button{font-family:inherit;cursor:pointer;border-radius:10px;border:1px solid #24384a;
+    background:#132030;color:#dbe9f6;padding:9px 14px;font-size:12.5px;transition:.16s}
+  button:hover{background:#1a2c3f;border-color:#2f4c66}
+  button.primary{background:linear-gradient(135deg,#0e6f7e,#0b4a5c);border-color:#1a8ea0;color:#eafcff}
+  button.primary:hover{background:linear-gradient(135deg,#12869a,#0d5b70)}
+  button.warn{background:#2a1a12;border-color:#5a3a1e;color:#ffca7a}
+  .scen{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+  .scen .hint{font-size:11.5px;color:var(--dim);margin-bottom:8px}
+  .scen .btns{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  @media(max-width:640px){.scen .btns{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){
+    body{padding:12px}
+    .alert{padding:7px 9px;gap:7px;border-radius:9px}
+    .alert .ic{font-size:14px}
+    .alert b{font-size:11px}
+    .alert small{font-size:9.5px;margin-top:1px}
+    .alert .code{display:none}
+    .legend span{font-size:9px;padding:2px 6px}
+    .tag{font-size:9.5px;padding:3px 7px}
+    .hud{padding:6px}
+    .cnt .num{font-size:18px}
+  }
+  .scen button{font-size:11.5px;padding:8px 6px;text-align:left;line-height:1.35}
+  .scen button.on{background:linear-gradient(135deg,#123c4a,#0e2a36);border-color:#2a8fa3;color:#c9f6ff;
+    box-shadow:0 0 0 1px #2a8fa3 inset}
+  .side{display:flex;flex-direction:column;gap:14px}
+  .risk{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;
+    background:linear-gradient(135deg,#2a1013,#1a0d10);border:1px solid #5c1f24}
+  .risk.ok{background:linear-gradient(135deg,#0e2420,#0b1a17);border-color:#1d5a45}
+  .risk .badge{font-size:10px;letter-spacing:1px;padding:4px 9px;border-radius:6px;
+    background:#ff4d4f;color:#fff;font-weight:700}
+  .risk.ok .badge{background:#37d67a;color:#04220f}
+  .risk .t{font-size:12px;color:var(--dim)}
+  .risk .v{font-size:14.5px;font-weight:700;margin-top:3px}
+  .meters{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:10px}
+  .meter{background:#0b1420;border:1px solid #1a2836;border-radius:10px;padding:9px 11px}
+  .meter .k{font-size:10.5px;color:var(--dim)}
+  .meter .n{font-size:19px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+  .meter .n small{font-size:10px;font-weight:500;color:var(--dim);margin-left:3px}
+  .counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .cnt{background:#0b1420;border:1px solid #1a2836;border-radius:10px;padding:9px;text-align:center}
+  .cnt .lbl{font-size:10.5px;color:var(--dim)}
+  .cnt .num{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+  .cnt.truck{border-color:#4a3a1e}.cnt.truck .num{color:var(--amber)}
+  .cnt.car{border-color:#1e3a4a}.cnt.car .num{color:var(--cyan)}
+  .cnt.moto{border-color:#3a2a4a}.cnt.moto .num{color:var(--violet)}
+  .rowline{display:flex;justify-content:space-between;font-size:12px;padding:7px 0;border-bottom:1px dashed #182430}
+  .rowline:last-child{border-bottom:0}
+  .rowline .k{color:var(--dim)}
+  .yes{color:var(--red);font-weight:700}.no{color:var(--green);font-weight:700}
+  .rules{font-size:11.5px;color:#a9bdcf;line-height:1.75}
+  .rules li{list-style:none;margin-bottom:6px;padding-left:14px;position:relative}
+  .rules li::before{content:"●";position:absolute;left:0;color:var(--cyan);font-size:8px;top:4px}
+  .sliders{margin-top:12px;display:flex;flex-direction:column;gap:11px}
+  .sl label{display:flex;justify-content:space-between;font-size:11.5px;color:#b6c9da;margin-bottom:5px}
+  .sl label b{color:var(--cyan);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;-webkit-appearance:none;height:4px;border-radius:4px;
+    background:#1d2c3a;outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+    background:var(--cyan);box-shadow:0 0 8px rgba(53,208,224,.7);cursor:pointer}
+  .log{max-height:132px;overflow:auto;font-size:11px;line-height:1.7;color:#9fb4c7}
+  .log div{padding:2px 0;border-bottom:1px solid #121d27}
+  .log .t{color:#5d7285;margin-right:6px;font-variant-numeric:tabular-nums}
+  .log .hi{color:var(--red)}
+  .log .mid{color:var(--amber)}
+  .foot{margin-top:14px;font-size:11px;color:#54687b;text-align:center;line-height:1.7}
+  .hidden{display:none!important}
+  .banner{position:relative;border-radius:12px;overflow:hidden}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🚗</div>
+    <div>
+      <h1>車載前後車燈與三車型來車預警系統</h1>
+      <div class="sub">大同大學資訊工程學系 專題原型 ｜ 目前模式：<span id="modeName">綜合夜間車流</span>（針孔投影場景 + Top-hat 車燈偵測）</div>
+    </div>
+    <div class="pill" id="engine">光學幾何特徵與車型即時追蹤中</div>
+  </header>
+
+  <div class="grid">
+    <!-- LEFT -->
+    <div class="card">
+      <div class="stage">
+        <canvas id="view" width="960" height="540"></canvas>
+        <div class="hud">
+          <div class="hud-top">
+            <div class="tag live" id="srcTag">模擬道路畫面</div>
+            <div class="legend">
+              <span><i style="background:#ffb020"></i>大卡車(示廓燈+寬燈)</span>
+              <span><i style="background:#35d0e0"></i>一般汽車</span>
+              <span><i style="background:#a78bfa"></i>機車</span>
+              <span><i style="background:#ff4d4f"></i>過近/眩光</span>
+            </div>
+          </div>
+        </div>
+        <div class="alert" id="alert">
+          <div class="ic">⚠️</div>
+          <div>
+            <b id="alertTitle">危險！對向大卡車距離過近</b>
+            <small id="alertDesc">大型車煞車距離長且具內輪差死角，請立即減速拉大安全車距！</small>
+          </div>
+          <div class="code" id="alertCode">HEAVY TRUCK</div>
+        </div>
+      </div>
+
+      <div class="ctrls">
+        <button class="primary" id="btnCam">📷 開啟車載鏡頭</button>
+        <button id="btnUpload">🖼 上傳照片/影片</button>
+        <button class="warn" id="btnSim">🛣 模擬道路畫面</button>
+        <input type="file" id="file" accept="image/*,video/*" class="hidden">
+      </div>
+
+      <div class="scen">
+        <div class="hint">快速測試情境（專題口試 Demo 用）：可點擊切換觀察三車型辨識與安全補償機制</div>
+        <div class="btns" id="scenBtns"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="side">
+      <div class="card">
+        <h2><span class="dot"></span>車距安全與過近警告</h2>
+        <div class="risk" id="riskBox">
+          <div class="badge" id="riskBadge">過近危險</div>
+          <div style="flex:1">
+            <div class="t">最近目標車輛風險評估</div>
+            <div class="v" id="riskText">對向大卡車過近逼近中！</div>
+          </div>
+        </div>
+        <div class="meters">
+          <div class="meter"><div class="k">最近目標距離</div><div class="n" id="mDist">--<small>m</small></div></div>
+          <div class="meter"><div class="k">過近警告</div><div class="n" id="mWarn">--</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="dot"></span>車燈辨識三車型統計 <span style="margin-left:auto;font-size:11px;color:var(--dim);font-weight:400">總計 <b id="mTotal" style="color:#e6eef7">0</b> 輛</span></h2>
+        <div class="counts">
+          <div class="cnt truck"><div class="lbl">大卡車</div><div class="num" id="cTruck">0</div><div class="lbl">示廓/寬體</div></div>
+          <div class="cnt car"><div class="lbl">一般汽車</div><div class="num" id="cCar">0</div><div class="lbl">水平雙燈</div></div>
+          <div class="cnt moto"><div class="lbl">機車</div><div class="num" id="cMoto">0</div><div class="lbl">單燈特徵</div></div>
+        </div>
+        <div style="margin-top:11px">
+          <div class="rowline"><span class="k">對向來車（頭燈）</span><span id="rOncoming">0 輛</span></div>
+          <div class="rowline"><span class="k">前方車輛（尾燈）</span><span id="rAhead">0 輛</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="dot"></span>車燈亮度與辨識完整性</h2>
+        <div class="rowline"><span class="k">車燈過亮（眩光）</span><span id="rGlare" class="no">No</span></div>
+        <div class="rowline"><span class="k">車燈過暗 / 未開燈</span><span id="rDark" class="no">No</span></div>
+        <div class="rowline" style="border-bottom:0"><span class="k">強光導致辨識不完整風險</span><span id="rBlind" class="no">No</span></div>
+        <div style="font-size:11px;color:#7f95a9;margin-top:6px" id="glareNote">光斑邊界清晰，未發生光暈遮蔽</div>
+      </div>
+
+      <div class="card">
+        <h2><span class="dot"></span>演算法判斷依據與閾值微調</h2>
+        <ul class="rules">
+          <li><b>大卡車</b>：雙主燈上方偵測到車頂示廓燈，或還原燈距 ≥ 1.85 m（自動放大安全距離閾值）。</li>
+          <li><b>一般汽車</b>：同水平線成對雙燈，還原燈距 1.15–1.85 m，上方無高處示廓燈。</li>
+          <li><b>機車</b>：獨立單顆主燈源或還原燈距 &lt; 1.15 m。</li>
+        </ul>
+        <div class="sliders">
+          <div class="sl"><label>車燈偵測亮度門檻（Top-hat 響應） <b id="vThr">26</b></label><input type="range" id="sThr" min="8" max="90" value="26"></div>
+          <div class="sl"><label>眩光光度門檻 P_ref (×10⁵) <b id="vGlare">1070</b></label><input type="range" id="sGlare" min="300" max="2200" step="10" value="1070"></div>
+          <div class="sl"><label>過近警告距離門檻 (m) <b id="vLine">25</b></label><input type="range" id="sLine" min="8" max="60" value="25"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="dot"></span>事件紀錄</h2>
+        <div class="log" id="log"><div><span class="t">--:--:--</span>系統待機</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    本原型以 Canvas 影像處理實作「V=max(R,G,B) → Top-hat 背景相減 → 連通元件 → 峰值切分 → 幾何配對 → 車型分類 → 兩階段測距 → 眩光評估 → 風險告警」流程，
+    全流程於瀏覽器端即時執行，無需 GPU、無外部相依、無深度學習模型。<br>
+    大同大學資訊工程學系 專題製作 ｜ 系統原型 v1.0
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   車載前後車燈與三車型來車預警系統 — 前端原型 v3
+   真實針孔投影場景 + 零工具箱影像處理管線
+
+   管線：V=max(R,G,B) → 局部背景相減(Top-hat) → 8鄰域連通元件 →
+        峰值切分(光暈黏連) → 幾何配對 → 尺度不變量 spanM 判車型 →
+        兩階段測距 → 物理孔徑眩光 P=E·Z² → 風險告警
+   ============================================================ */
+const view = document.getElementById('view');
+const ctx  = view.getContext('2d');
+const W = view.width, H = view.height;
+
+/* ---- 相機模型（全解析度）---- */
+const HORIZON_R  = 0.42;                       // 地平線（畫面高度比例）
+const CAM_H      = 1.30;                       // 相機安裝高 m
+const FOV_H_DEG  = 60;                         // 水平視角
+const F_FULL     = (W/2) / Math.tan(FOV_H_DEG*Math.PI/360);   // 焦距 px
+const HY_FULL    = H * HORIZON_R;
+const LAMP_H     = { truck:0.95, car:0.72, moto:0.78 };  // 各車種燈高 m
+const BODY_W     = { truck:2.50, car:1.75, moto:0.78 };  // 車體寬 m
+const LAMP_SEP   = { truck:2.10, car:1.50, moto:0.00 };  // 左右燈距 m
+const ASPECT     = { truck:0.78, car:0.46, moto:0.95 };  // 高/寬
+
+/* ---- 偵測解析度 ---- */
+const DET_W = 640, DET_H = 360;
+const F_PX  = F_FULL * (DET_W/W);              // 偵測解析度下的焦距
+const HY_D  = DET_H * HORIZON_R;
+const det = document.createElement('canvas');
+det.width = DET_W; det.height = DET_H;
+const dctx = det.getContext('2d', { willReadFrequently: true });
+
+const ROI_Y0 = Math.floor(DET_H*0.395);
+const ROI_Y1 = Math.floor(DET_H*0.985);
+const BOX_R  = 16;                             // 背景箱型濾波半徑
+const CORE_V = 232;                            // 燈芯亮度門檻（高門檻，避免光暈黏連）
+const DIM_V  = 52;                             // 微弱燈源門檻（未開燈/極暗車輛）
+
+const state = {
+  mode:'sim', scenario:0,
+  thr:26,                 // Top-hat 響應門檻
+  warnDist:25,            // 過近警告距離門檻 (m)
+  glarePRef:1.07e8,       // demo 標定值（實測標定：正常車流 0.57、遠光燈 0.97）
+  tracks:[], nextId:1,
+  glare:false, dark:false, lastLog:{},
+  video:null, stream:null, img:null, uploadVideo:null,
+  stats:{blobs:0, dets:0, meanLum:0, glareMax:0}
+};
+
+const SCENARIOS = [
+  { name:'綜合夜間車流',      desc:'雙向車道，大卡車＋汽車＋機車混合車流', ambient:1.00 },
+  { name:'遠光燈眩光漏檢',    desc:'對向遠光燈造成大面積光暈遮蔽',         ambient:1.00 },
+  { name:'夜間過暗未開燈',    desc:'照明不足、車輛未開燈，系統應回報照度不足', ambient:0.16 },
+  { name:'前車尾燈逼近警告',  desc:'同向前車紅色尾燈快速接近',             ambient:0.85 },
+  { name:'大卡車逼近(示廓燈)',desc:'車頂示廓燈完整可見，靠標記燈判型',     ambient:1.00 },
+  { name:'大卡車示廓燈缺失',  desc:'示廓燈故障，僅靠寬燈距判型',           ambient:1.00 }
+];
+
+/* ---------- 工具 ---------- */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmtTime=()=>new Date().toTimeString().slice(0,8);
+function log(msg,level=''){
+  const box=document.getElementById('log');
+  const div=document.createElement('div');
+  div.innerHTML=`<span class="t">${fmtTime()}</span><span class="${level}">${msg}</span>`;
+  box.prepend(div);
+  while(box.children.length>40) box.lastChild.remove();
+}
+function logOnce(key,msg,level){
+  const now=performance.now();
+  if(state.lastLog[key] && now-state.lastLog[key]<5000) return;
+  state.lastLog[key]=now; log(msg,level);
+}
+
+/* ---------- 場景：真實針孔投影 ---------- */
+let actors=[];
+function initScenario(i){
+  state.scenario=i; actors=[];
+  const mk=(o)=>Object.assign({
+    z:20, xm:0, type:'car', speed:0, headlights:true,
+    marker:false, taillight:false, glare:false, dim:1
+  },o);
+
+  if(i===0){
+    actors.push(mk({type:'truck', z:26, xm:-3.2, speed:0.55, marker:true}));
+    actors.push(mk({type:'car',   z:20, xm: 3.2, speed:0.75}));
+    actors.push(mk({type:'moto',  z:14, xm: 0.4, speed:0.95}));
+  } else if(i===1){
+    actors.push(mk({type:'car', z:13, xm:-2.0, speed:0.6, glare:true}));
+    actors.push(mk({type:'car', z:24, xm: 3.4, speed:0.55}));
+  } else if(i===2){
+    actors.push(mk({type:'car',  z:13, xm:-1.6, speed:0.55, headlights:false, dim:0.20}));
+    actors.push(mk({type:'moto', z:19, xm: 2.6, speed:0.7, headlights:false, dim:0.18}));
+  } else if(i===3){
+    actors.push(mk({type:'car', z:12, xm: 0, speed:0.85, taillight:true, headlights:false}));
+  } else if(i===4){
+    actors.push(mk({type:'truck', z:18, xm: 0, speed:0.6, marker:true}));
+  } else if(i===5){
+    actors.push(mk({type:'truck', z:18, xm: 0, speed:0.6, marker:false}));
+  }
+}
+
+/* 由距離與橫向位移算出螢幕座標 */
+function project(z, xm, lampH){
+  const y  = HY_FULL + F_FULL * (CAM_H - lampH) / z;
+  const x  = W/2 + F_FULL * xm / z;
+  const w  = F_FULL * 1.0 / z;     // 1 m 在該距離下的像素寬
+  return { y, x, w };
+}
+
+function drawSim(dt){
+  const t = performance.now()/1000;
+  const amb = SCENARIOS[state.scenario].ambient ?? 1;
+
+  // 夜空
+  const sky = ctx.createLinearGradient(0,0,0,HY_FULL);
+  sky.addColorStop(0,'#04070c'); sky.addColorStop(1,'#0b1420');
+  ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+
+  // 遠方城市燈火（在 ROI 之上，不會被偵測）
+  for(let i=0;i<90;i++){
+    const bx=((i*137.53)%W);
+    const by=HY_FULL-5-((i*53)%16);
+    ctx.fillStyle=`rgba(255,206,140,${0.08+((i*37)%40)/260})`;
+    ctx.fillRect(bx,by,2,2);
+  }
+
+  // 路面（雙向車道）
+  const road=ctx.createLinearGradient(0,HY_FULL,0,H);
+  road.addColorStop(0,'#101720'); road.addColorStop(1,'#1a222c');
+  ctx.fillStyle=road;
+  ctx.beginPath();
+  ctx.moveTo(W*0.30,HY_FULL); ctx.lineTo(W*0.70,HY_FULL);
+  ctx.lineTo(W*1.06,H); ctx.lineTo(W*-0.06,H);
+  ctx.closePath(); ctx.fill();
+
+  // 車道邊線（畫在路面上，但亮度低於門檻）
+  ctx.strokeStyle='rgba(200,220,245,.20)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(W*0.30,HY_FULL); ctx.lineTo(W*-0.06,H); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W*0.70,HY_FULL); ctx.lineTo(W*1.06,H); ctx.stroke();
+
+  // 中央分隔虛線（隨時間流動，模擬車速）
+  for(let i=0;i<10;i++){
+    const p=((i/10)+(t*0.11)%1);
+    const y1=HY_FULL+(H-HY_FULL)*p*p;
+    const y2=HY_FULL+(H-HY_FULL)*Math.min(1,p+0.035)*Math.min(1,p+0.035);
+    ctx.strokeStyle='rgba(248,222,160,.22)';
+    ctx.lineWidth=1+7*p*p;
+    ctx.beginPath(); ctx.moveTo(W*0.5,y1); ctx.lineTo(W*0.5,y2); ctx.stroke();
+  }
+
+  // 環境照明不足：先把場景整體壓暗，車燈稍後重畫（車燈不受影響）
+  if(amb < 0.95){
+    ctx.save();
+    ctx.globalCompositeOperation='source-atop';
+    ctx.fillStyle=`rgba(0,0,0,${1-amb})`;
+    ctx.fillRect(0,0,W,H);
+    ctx.restore();
+    for(const a of actors) drawVehicle(a);
+    return;
+  }
+
+  // 車輛：逼近 → 太近就重置到遠方
+  for(const a of actors){
+    a.z -= a.speed*dt;
+    if(a.z < 9){
+      a.z = 30+Math.random()*10;
+      a.xm = (Math.random()*6-3);
+    }
+    drawVehicle(a,t);
+  }
+}
+
+function drawVehicle(a){
+  const lampH = LAMP_H[a.type];
+  const p = project(a.z, a.xm, lampH);
+  const bodyW = p.w * BODY_W[a.type];
+  const bodyH = bodyW * ASPECT[a.type];
+  const bodyX = p.x - bodyW/2;
+  const bodyY = p.y - bodyH;      // 燈在車體下緣附近
+
+  // 車體剪影
+  ctx.fillStyle = a.type==='truck' ? 'rgba(13,18,24,.97)' : 'rgba(9,13,18,.95)';
+  roundRect(ctx, bodyX, bodyY, bodyW, bodyH, Math.max(2, bodyW*0.06));
+  ctx.fill();
+  ctx.strokeStyle='rgba(120,160,190,.16)'; ctx.lineWidth=1; ctx.stroke();
+
+  const dim=a.dim;
+  // 車燈物理直徑 0.30 m → 半徑 = F·0.15/z；下限 1.8 px 代表鏡頭光暈
+  const lampR = Math.max(1.8, F_FULL*0.15/a.z);
+
+  if(a.taillight){
+    // 紅色尾燈：灰階只有 ~115，必須靠 V=max(R,G,B) 才抓得到
+    const sep = p.w*(LAMP_SEP[a.type]/2||0.35);
+    for(const sx of [p.x-sep, p.x+sep]){
+      glow(sx, p.y, lampR*1.1, `rgba(255,52,44,${0.95*dim})`, 'rgba(255,0,0,.5)', 2.2);
+    }
+  } else if(a.headlights){
+    if(a.type==='moto'){
+      glow(p.x, p.y, lampR*1.35, `rgba(255,255,238,${0.98*dim})`, 'rgba(255,250,212,.6)', 2.4);
+    } else {
+      const sep = p.w * LAMP_SEP[a.type]/2;
+      for(const sx of [p.x-sep, p.x+sep]){
+        glow(sx, p.y, lampR*1.2, `rgba(255,255,242,${0.98*dim})`, 'rgba(255,250,216,.55)', 2.2);
+      }
+      if(a.marker){
+        // 車頂示廓燈：離主燈 0.30 m 高，5 顆
+        const my = p.y - p.w*0.30;
+        const n=5, span=p.w*BODY_W[a.type]*0.86;
+        for(let i=0;i<n;i++){
+          const sx = p.x - span/2 + span*(i/(n-1));
+          glow(sx, my, lampR*0.62, `rgba(255,238,175,${1*dim})`, 'rgba(255,206,84,.6)', 2.0);
+        }
+      }
+    }
+  }
+
+  if(a.glare){
+    // 遠光燈眩光：光暈半徑約 1.1 倍車寬（超過此值會把整個亮區糊成一團而無法定位）
+    const gr=ctx.createRadialGradient(p.x,p.y,2,p.x,p.y,bodyW*1.05);
+    gr.addColorStop(0,'rgba(255,255,255,.92)');
+    gr.addColorStop(.30,'rgba(228,244,255,.62)');
+    gr.addColorStop(.62,'rgba(170,205,255,.24)');
+    gr.addColorStop(1,'rgba(120,160,255,0)');
+    ctx.fillStyle=gr;
+    ctx.beginPath(); ctx.arc(p.x,p.y,bodyW*1.05,0,Math.PI*2); ctx.fill();
+  }
+}
+
+function glow(x,y,r,core,halo,mult){
+  const g=ctx.createRadialGradient(x,y,0,x,y,r*(mult||2.4));
+  g.addColorStop(0,core); g.addColorStop(.30,core);
+  g.addColorStop(.58,halo); g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r*(mult||2.4),0,Math.PI*2); ctx.fill();
+}
+function roundRect(c,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r);
+  c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();
+}
+
+/* ============================================================
+   影像處理
+   ============================================================ */
+const Vbuf=new Uint8Array(DET_W*DET_H);
+const RBuf=new Uint8Array(DET_W*DET_H);
+const GBuf=new Uint8Array(DET_W*DET_H);
+const BBuf=new Uint8Array(DET_W*DET_H);
+const RESP=new Int16Array(DET_W*DET_H);
+const MASK=new Uint8Array(DET_W*DET_H);
+const SEEN=new Uint8Array(DET_W*DET_H);
+const STACK=new Int32Array(DET_W*DET_H);
+const INT=new Float64Array((DET_W+1)*(DET_H+1));
+
+function detectLights(){
+  dctx.drawImage(view,0,0,DET_W,DET_H);
+  const d=dctx.getImageData(0,0,DET_W,DET_H).data;
+  const N=DET_W*DET_H;
+
+  // 1) V = max(R,G,B)
+  let sum=0;
+  for(let i=0;i<N;i++){
+    const p=i*4, r=d[p], g=d[p+1], b=d[p+2];
+    RBuf[i]=r; GBuf[i]=g; BBuf[i]=b;
+    const v = r>g ? (r>b?r:b) : (g>b?g:b);
+    Vbuf[i]=v; sum+=v;
+  }
+  const meanLum=sum/N;
+
+  // 2) 積分影像
+  const iw=DET_W+1;
+  for(let y=0;y<DET_H;y++){
+    let rs=0;
+    for(let x=0;x<DET_W;x++){
+      rs+=Vbuf[y*DET_W+x];
+      INT[(y+1)*iw+(x+1)] = INT[y*iw+(x+1)] + rs;
+    }
+  }
+
+  // 3) Top-hat 響應 + 門檻
+  const thr=state.thr;
+  let DIMCNT=0;
+  for(let y=0;y<DET_H;y++){
+    const y0=Math.max(0,y-BOX_R), y1=Math.min(DET_H-1,y+BOX_R);
+    const inRoi = (y>=ROI_Y0 && y<=ROI_Y1);
+    for(let x=0;x<DET_W;x++){
+      const x0=Math.max(0,x-BOX_R), x1=Math.min(DET_W-1,x+BOX_R);
+      const a=INT[y0*iw+x0], b=INT[y0*iw+(x1+1)];
+      const c=INT[(y1+1)*iw+x0], e=INT[(y1+1)*iw+(x1+1)];
+      const bg=(e-b-c+a)/((x1-x0+1)*(y1-y0+1));
+      const i=y*DET_W+x;
+      const r=Vbuf[i]-bg;
+      RESP[i]=r;
+      // 車道梯形 ROI：地平線處寬度 ±0.16W，畫面底部 ±0.56W
+      const yt = clamp((y-HY_D)/(DET_H-HY_D), 0, 1);
+      const halfW = DET_W*(0.34 + 0.22*yt);
+      const onRoad = Math.abs(x - DET_W*0.50) <= halfW;
+      MASK[i]=(inRoi && onRoad && r>=thr && Vbuf[i]>=CORE_V)?1:0;
+      // 微弱燈源：亮度介於 DIM_V 與 CORE_V 之間、但仍明顯亮於背景
+      if(inRoi && onRoad && Vbuf[i]>=DIM_V && Vbuf[i]<CORE_V && r>=Math.max(10,thr*0.55)) DIMCNT++;
+    }
+  }
+
+  // 4) 連通元件 8 鄰域
+  SEEN.fill(0);
+  let blobs=[];
+  for(let i=0;i<N;i++){
+    if(!MASK[i]||SEEN[i]) continue;
+    let sp=0; STACK[sp++]=i; SEEN[i]=1;
+    let minX=1e9,minY=1e9,maxX=-1,maxY=-1,area=0;
+    let sR=0,sG=0,sB=0,sV=0,sResp=0;
+    while(sp>0){
+      const idx=STACK[--sp];
+      const x=idx%DET_W, y=(idx/DET_W)|0;
+      area++; sR+=RBuf[idx]; sG+=GBuf[idx]; sB+=BBuf[idx]; sV+=Vbuf[idx]; sResp+=RESP[idx];
+      if(x<minX)minX=x; if(x>maxX)maxX=x;
+      if(y<minY)minY=y; if(y>maxY)maxY=y;
+      for(let dy=-1;dy<=1;dy++){
+        const yy=y+dy; if(yy<0||yy>=DET_H) continue;
+        for(let dx=-1;dx<=1;dx++){
+          if(!dx&&!dy) continue;
+          const xx=x+dx; if(xx<0||xx>=DET_W) continue;
+          const n=yy*DET_W+xx;
+          if(MASK[n]&&!SEEN[n]){ SEEN[n]=1; STACK[sp++]=n; }
+        }
+      }
+    }
+    const bw=maxX-minX+1, bh=maxY-minY+1;
+    // 車燈形狀：近似圓/方，不是細長線（排除路面標線、邊線）
+    if(area<9) continue;
+    if(bw<2||bh<2) continue;
+    if(bw/bh>3.0||bh/bw>2.6) continue;
+    if(bw>DET_W*0.20||bh>DET_H*0.26) continue;
+    // 落在地平線之上的亮點是遠方燈火/天空，不是車輛車燈
+    if((minY+maxY)/2 < HY_D + 2) continue;
+    blobs.push({
+      minX,minY,maxX,maxY,w:bw,h:bh,area,
+      cx:(minX+maxX)/2, cy:(minY+maxY)/2,
+      r:sR/area, g:sG/area, b:sB/area, v:sV/area, resp:sResp/area
+    });
+  }
+
+  // 5) 峰值切分：近距離強光的兩顆燈會被光暈黏成一顆
+  const out=[];
+  for(const b of blobs){
+    const splitX = b.w > b.h*1.75 && b.w > 12;
+    if(!splitX){ out.push(b); continue; }
+
+    const prof=new Float32Array(b.w);
+    for(let x=b.minX;x<=b.maxX;x++){
+      let m=0;
+      for(let y=b.minY;y<=b.maxY;y++){
+        const v=Vbuf[y*DET_W+x]; if(v>m) m=v;
+      }
+      prof[x-b.minX]=m;
+    }
+    const sm=new Float32Array(b.w);
+    for(let i=0;i<b.w;i++){
+      sm[i]=(prof[Math.max(0,i-1)]+prof[i]+prof[Math.min(b.w-1,i+1)])/3;
+    }
+    const peaks=[];
+    for(let i=2;i<b.w-2;i++){
+      if(sm[i]>=sm[i-1]&&sm[i]>=sm[i+1]&&sm[i]>sm[i-2]&&sm[i]>sm[i+2]&&sm[i]>150) peaks.push(i);
+    }
+    const merged=[];
+    for(const p of peaks){
+      if(merged.length && p-merged[merged.length-1] < Math.max(4, b.w*0.20)) continue;
+      merged.push(p);
+    }
+    if(merged.length<2){ out.push(b); continue; }
+
+    const top=merged.slice().sort((i,j)=>sm[j]-sm[i]).slice(0,2).sort((i,j)=>i-j);
+    const cut=Math.round((top[0]+top[1])/2);
+    for(const [lo,hi] of [[b.minX,b.minX+cut],[b.minX+cut+1,b.maxX]]){
+      const sW=hi-lo+1;
+      if(sW<3) continue;
+      let a2=0,sR2=0,sG2=0,sB2=0,sV2=0,sResp2=0;
+      let mnY=1e9,mxY=-1;
+      for(let y=b.minY;y<=b.maxY;y++){
+        for(let x=lo;x<=hi;x++){
+          const idx=y*DET_W+x;
+          if(!MASK[idx]) continue;
+          a2++; sR2+=RBuf[idx]; sG2+=GBuf[idx]; sB2+=BBuf[idx]; sV2+=Vbuf[idx]; sResp2+=RESP[idx];
+          if(y<mnY)mnY=y; if(y>mxY)mxY=y;
+        }
+      }
+      if(a2<9) continue;
+      const hh=mxY-mnY+1;
+      if(sW/hh>3.2) continue;
+      out.push({
+        minX:lo,maxX:hi,minY:mnY,maxY:mxY,w:sW,h:hh,area:a2,
+        cx:(lo+hi)/2, cy:(mnY+mxY)/2,
+        r:sR2/a2, g:sG2/a2, b:sB2/a2, v:sV2/a2, resp:sResp2/a2, split:true
+      });
+    }
+  }
+  return { blobs:out, meanLum, dimPixels:DIMCNT };
+}
+
+/* ============================================================
+   幾何配對 + 車型分類（spanM：燈距還原成公尺，尺度不變）
+   ============================================================ */
+const REF_LAMP_H = 0.80;   // 分類用的通用燈高先驗 m
+
+/* 由列位置與燈高反推距離 */
+function zFromY(yDet, lampH){
+  const dy=Math.max(1.0, yDet-HY_D);
+  return clamp(F_PX*(CAM_H-lampH)/dy, 3, 150);
+}
+
+/* 尺度不變量 K = 像素跨度 / 距地平線像素高度
+   等價於 spanM/(CAM_H-lampH)，與距離無關，故距離估錯不影響車型判定。
+   理論值：機車 0.6、汽車 3.1、大卡車 6.9 */
+function spanK(spanPx, yDet){
+  const dy=Math.max(1.0, yDet-HY_D);
+  return spanPx/dy;
+}
+const K_MOTO=2.20, K_TRUCK=5.00;
+
+function classify(blobs){
+  const used=new Array(blobs.length).fill(false);
+  const dets=[];
+  const Wn=DET_W, Hn=DET_H;
+  const yh=HY_D;
+
+  const order=blobs.map((b,i)=>i).sort((a,b)=>blobs[a].cy-blobs[b].cy);
+
+  for(const i of order){
+    if(used[i]) continue;
+    const b=blobs[i];
+
+    let partner=-1,best=1e9;
+    for(const j of order){
+      if(j===i||used[j]) continue;
+      const c=blobs[j];
+      const dy=Math.abs(c.cy-b.cy);
+      const dx=Math.abs(c.cx-b.cx);
+      const sizeRatio=Math.min(b.area,c.area)/Math.max(b.area,c.area);
+      if(sizeRatio < 0.45) continue;      // 大小差太多不是同一對主燈
+      // 同水平面成對：dy 小、分得開、大小相近
+      const shapeOK = Math.min(b.w,b.h)/Math.max(b.w,b.h) > 0.55 &&
+                      Math.min(c.w,c.h)/Math.max(c.w,c.h) > 0.55;
+      if(dy < Hn*0.028 && dx > Math.max(b.w,c.w)*1.25 &&
+         dx < Wn*0.42 && sizeRatio>0.62 && shapeOK){
+        const score=dy*4 + Math.abs(sizeRatio-1)*20;
+        if(score<best){ best=score; partner=j; }
+      }
+    }
+
+    if(partner>=0){
+      used[i]=used[partner]=true;
+      const c=blobs[partner];
+      const left = b.cx<c.cx?b:c;
+      const right= b.cx<c.cx?c:b;
+      const gap=right.cx-left.cx;
+      const avgW=(left.w+right.w)/2;
+      const spanPx=gap+avgW;
+      const topY=Math.min(left.cy,right.cy);
+      const botY=Math.max(left.cy,right.cy);
+      const baseY=(left.cy+right.cy)/2;      // 燈心列：測距必須用燈心
+      const K=spanK(spanPx, baseY);
+
+      // 上方示廓燈：必須明顯較小（area < 0.5×主燈）且位於主燈連線之上
+      let markerCount=0;
+      const mainArea=Math.min(left.area,right.area);
+      for(let k=0;k<blobs.length;k++){
+        if(used[k]) continue;
+        const m=blobs[k];
+        const dy=m.cy-topY;
+        if(dy<-Hn*0.010 && dy>-Hn*0.30 &&
+           m.area < mainArea*0.55 &&
+           m.cx>left.cx-gap*0.40 && m.cx<right.cx+gap*0.40){
+          markerCount++;
+        }
+      }
+
+      const red=((left.r+right.r)/2) > ((left.b+right.b)/2)+22;
+      // 車型：尺度不變量 K；示廓燈 ≥2 顆直接判大型車
+      let type = 'car';
+      if(markerCount>=2 || K>=K_TRUCK) type='truck';
+      else if(K<K_MOTO) type='moto';
+
+      const dist=zFromY(baseY, LAMP_H[type]||REF_LAMP_H);
+      dets.push({
+        type, red, cx:(left.cx+right.cx)/2, cy:(topY+botY)/2, baseY, dist,
+        bw:spanPx, bh:Math.max(left.h,right.h)*1.4, top:topY, bottom:baseY,
+        K, markerCount, blobs:2, area:left.area+right.area,
+        v:(left.v+right.v)/2
+      });
+    } else {
+      used[i]=true;
+      const red = b.r > b.b+22;
+      const K = spanK(b.w, b.cy);
+      // 黏連的寬燈團（兩顆燈糊在一起）→ 大型車
+      const mergedWide = (b.w>b.h*1.75 && b.w>Wn*0.030);
+      let type='moto';
+      if(mergedWide || K>=K_TRUCK) type='truck';
+      else if(K>=K_MOTO) type='car';
+      const dist=zFromY(b.cy, LAMP_H[type]||REF_LAMP_H);
+      dets.push({
+        type, red, cx:b.cx, cy:b.cy, baseY:b.cy, dist,
+        bw:b.w*1.05, bh:b.h*1.05, top:b.cy-b.h/2, bottom:b.cy+b.h/2,
+        K, markerCount:0, blobs:1, area:b.area, v:b.v
+      });
+    }
+  }
+
+  // 收尾：殘留的「小燈排」不應算成車輛（那是示廓燈，已由主燈那組計入）
+  const rest=[];
+  for(let i=0;i<blobs.length;i++) if(!used[i]) rest.push(i);
+  for(let i=0;i<rest.length;i++){
+    const bi=rest[i];
+    let rowCount=0;
+    for(let j=0;j<rest.length;j++){
+      if(j===i) continue;
+      if(Math.abs(blobs[rest[j]].cy-blobs[bi].cy)<Hn*0.022 &&
+         Math.abs(blobs[rest[j]].cx-blobs[bi].cx)<Wn*0.45) rowCount++;
+    }
+    // 同排還有 2 顆以上的小燈 → 視為示廓燈排，不計為車輛
+    if(rowCount>=2 && blobs[bi].area < 90) continue;
+  }
+
+  // 去除「光暈中心」假偵測：位於某組已配對主燈的水平範圍內、且明顯較小
+  // （遠光燈光暈會在中間形成一團亮核，會被誤判成一台車）
+  for(let i=dets.length-1;i>=0;i--){
+    const d=dets[i];
+    if(d.blobs>=2) continue;
+    for(const k of dets){
+      if(k===d || k.blobs<2) continue;
+      const inside = d.cx > k.cx-k.bw/2 && d.cx < k.cx+k.bw/2 &&
+                     Math.abs(d.cy-k.cy) < DET_H*0.05;
+      if(inside && d.area < k.area*0.42){ dets.splice(i,1); break; }
+    }
+  }
+
+  // 去重：中心距離很近且垂直範圍重疊 → 同一台車被重複計數，保留面積大者
+  dets.sort((a,b)=>b.area-a.area);
+  const kept=[];
+  for(const d of dets){
+    let dup=false;
+    for(const k of kept){
+      const dx=Math.abs(d.cx-k.cx), dy=Math.abs(d.cy-k.cy);
+      const overlap = Math.min(d.bottom,k.bottom) - Math.max(d.top,k.top);
+      if(dx < DET_W*0.055 && dy < DET_H*0.045 && overlap > 0){ dup=true; break; }
+    }
+    if(!dup) kept.push(d);
+  }
+  kept.sort((a,b)=>b.bottom-a.bottom);
+  return kept;
+}
+
+/* ============================================================
+   眩光：物理孔徑 + 環帶背景 → P = E·Z²
+   ============================================================ */
+function glareIndex(xDet, yDet, Z){
+  const apR = Math.max(1.8, F_PX*0.90/Math.max(Z,1));   // 0.90 m 孔徑半徑
+  const r0=apR*1.4, r1=apR*2.3;
+  const x0=Math.max(0,Math.floor(xDet-r1)), x1=Math.min(DET_W-1,Math.ceil(xDet+r1));
+  const y0=Math.max(0,Math.floor(yDet-r1)), y1=Math.min(DET_H-1,Math.ceil(yDet+r1));
+
+  const ring=[];
+  for(let y=y0;y<=y1;y++){
+    for(let x=x0;x<=x1;x++){
+      const r=Math.hypot(x-xDet,y-yDet);
+      if(r>=r0&&r<=r1) ring.push(Vbuf[y*DET_W+x]);
+    }
+  }
+  if(ring.length<8) return 0;
+  ring.sort((a,b)=>a-b);
+  const bg=ring[Math.floor(ring.length*0.5)];
+
+  let E=0;
+  for(let y=y0;y<=y1;y++){
+    for(let x=x0;x<=x1;x++){
+      if(Math.hypot(x-xDet,y-yDet)<=apR){
+        const v=Vbuf[y*DET_W+x];
+        if(v>bg) E+=v-bg;
+      }
+    }
+  }
+  const P=E*Z*Z;
+  return Math.pow(P/state.glarePRef, 1/3.04);
+}
+
+/* ---------- 追蹤 ---------- */
+function updateTracks(dets){
+  const now=performance.now();
+  for(const t of state.tracks) t.matched=false;
+  for(const d of dets){
+    let best=null,bd=1e9;
+    for(const t of state.tracks){
+      if(t.matched) continue;
+      const dist=Math.hypot(t.cx-d.cx,(t.cy-d.cy)*1.6);
+      if(dist<DET_W*0.10 && dist<bd){ bd=dist; best=t; }
+    }
+    if(best){
+      best.cx=d.cx; best.cy=d.cy; best.bottom=d.bottom;
+      best.dist=d.dist; best.type=d.type; best.lastSeen=now; best.matched=true;
+      best.glare=d.glare;
+    } else {
+      state.tracks.push({
+        id:state.nextId++, type:d.type, cx:d.cx, cy:d.cy, bottom:d.bottom,
+        dist:d.dist, lastSeen:now, matched:true, glare:d.glare, born:now
+      });
+    }
+  }
+  state.tracks=state.tracks.filter(t=>t.matched||(now-t.lastSeen)<420);
+  for(const t of state.tracks) t.stable=(now-t.born)>480;
+}
+
+/* ---------- 主迴圈 ---------- */
+let lastFrame=performance.now();
+function loop(){
+  const now=performance.now();
+  const dt=Math.min(0.05,(now-lastFrame)/1000);
+  lastFrame=now;
+
+  if(state.mode==='sim') drawSim(dt);
+  else if(state.mode==='camera'&&state.video&&state.video.readyState>=2) ctx.drawImage(state.video,0,0,W,H);
+  else if(state.mode==='upload'){
+    if(state.uploadVideo&&state.uploadVideo.readyState>=2) ctx.drawImage(state.uploadVideo,0,0,W,H);
+    else if(state.img) ctx.drawImage(state.img,0,0,W,H);
+  }
+
+  const { blobs, meanLum, dimPixels }=detectLights();
+  const dets=classify(blobs);
+
+  // 測距已在 classify 內完成（車型確定後才用該車種燈高，避免大型車距離高估）
+
+  // 眩光
+  let glareMax=0, glareAny=false;
+  for(const d of dets){
+    const g=glareIndex(d.cx, d.cy, d.dist);
+    d.glare=g;
+    if(g>glareMax) glareMax=g;
+    if(g>=0.74) glareAny=true;
+  }
+
+  // 未開燈：沒有可辨識車燈，但存在大量微弱亮源（車體反光/極暗燈）
+  const dark = (dets.length===0 && dimPixels>250) || (meanLum<22 && dets.length===0);
+  state.glare=glareAny; state.dark=dark;
+  state.stats={blobs:blobs.length, dets:dets.length, meanLum, glareMax, dimPixels};
+
+  updateTracks(dets);
+  drawOverlay(dets);
+  updatePanel(dets);
+  requestAnimationFrame(loop);
+}
+
+function safeDist(type){
+  const base=state.warnDist;
+  return type==='truck' ? base*1.4 : type==='moto' ? base*0.6 : base;
+}
+
+function drawOverlay(dets){
+  const sx=W/DET_W, sy=H/DET_H;
+  ctx.save();
+  ctx.lineWidth=2;
+  ctx.font='600 13px "Noto Sans TC", sans-serif';
+  ctx.textBaseline='bottom';
+
+  for(const d of dets){
+    const color = d.type==='truck'?'#ffb020':d.type==='car'?'#35d0e0':'#a78bfa';
+    const bw=Math.max(d.bw*sx,28), bh=Math.max(d.bh*sy,22);
+    const x=d.cx*sx-bw/2, y=d.cy*sy-bh/2;
+    const tooClose = d.dist < safeDist(d.type);
+    const c = tooClose?'#ff4d4f':color;
+
+    ctx.strokeStyle=c; ctx.shadowColor=c; ctx.shadowBlur=12;
+    ctx.strokeRect(x,y,bw,bh);
+    ctx.shadowBlur=0;
+
+    const L=Math.min(14,bw*0.3);
+    ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.moveTo(x,y+L); ctx.lineTo(x,y); ctx.lineTo(x+L,y);
+    ctx.moveTo(x+bw-L,y); ctx.lineTo(x+bw,y); ctx.lineTo(x+bw,y+L);
+    ctx.moveTo(x+bw,y+bh-L); ctx.lineTo(x+bw,y+bh); ctx.lineTo(x+bw-L,y+bh);
+    ctx.moveTo(x+L,y+bh); ctx.lineTo(x,y+bh); ctx.lineTo(x,y+bh-L);
+    ctx.stroke();
+    ctx.lineWidth=2;
+
+    const name=d.type==='truck'?'大卡車':d.type==='car'?'汽車':'機車';
+    const label=`${name} ${d.dist.toFixed(0)}m`;
+    const tw=ctx.measureText(label).width+14;
+    ctx.fillStyle='rgba(4,10,16,.85)'; ctx.fillRect(x,y-20,tw,19);
+    ctx.fillStyle=c; ctx.fillText(label,x+7,y-4);
+  }
+
+  // 過近警告線：畫在「該距離」對應的列位置
+  const yLine = HY_FULL + F_FULL*(CAM_H-REF_LAMP_H)/state.warnDist;
+  if(yLine < H){
+    ctx.setLineDash([10,8]);
+    ctx.strokeStyle='rgba(255,77,79,.55)';
+    ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(0,yLine); ctx.lineTo(W,yLine); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,77,79,.85)';
+    ctx.font='600 11px "Noto Sans TC", sans-serif';
+    ctx.fillText(`過近警告線 ${state.warnDist} m`, 12, yLine-7);
+  }
+  ctx.restore();
+}
+
+/* ---------- 面板 ---------- */
+function updatePanel(dets){
+  const stable=state.tracks.filter(t=>t.stable);
+  const trucks=stable.filter(t=>t.type==='truck').length;
+  const cars  =stable.filter(t=>t.type==='car').length;
+  const motos =stable.filter(t=>t.type==='moto').length;
+  document.getElementById('cTruck').textContent=trucks;
+  document.getElementById('cCar').textContent=cars;
+  document.getElementById('cMoto').textContent=motos;
+  document.getElementById('mTotal').textContent=trucks+cars+motos;
+
+  const ahead=dets.filter(d=>d.red).length;
+  document.getElementById('rOncoming').textContent=Math.max(0,dets.length-ahead)+' 輛';
+  document.getElementById('rAhead').textContent=ahead+' 輛';
+
+  let nearest=null;
+  for(const d of dets) if(!nearest||d.dist<nearest.dist) nearest=d;
+
+  const riskBox=document.getElementById('riskBox');
+  const badge=document.getElementById('riskBadge');
+  const riskText=document.getElementById('riskText');
+
+  if(nearest){
+    const tooClose = nearest.dist < safeDist(nearest.type);
+    document.getElementById('mDist').innerHTML=nearest.dist.toFixed(0)+'<small>m</small>';
+    document.getElementById('mWarn').textContent=tooClose?'Yes':'No';
+    document.getElementById('mWarn').style.color=tooClose?'var(--red)':'var(--green)';
+    const name=nearest.type==='truck'?'大卡車':nearest.type==='car'?'一般汽車':'機車';
+    riskBox.classList.toggle('ok',!tooClose);
+    badge.textContent=tooClose?'過近危險':'安全';
+    riskText.textContent = tooClose
+      ? `對向${name}過近逼近中！`
+      : `${name}距離 ${nearest.dist.toFixed(0)}m，安全車距內`;
+
+    const alert=document.getElementById('alert');
+    if(tooClose){
+      alert.classList.add('show');
+      document.getElementById('alertTitle').textContent =
+        nearest.type==='truck'?'危險！對向大卡車距離過近':`危險！${name}距離過近`;
+      document.getElementById('alertDesc').textContent =
+        nearest.type==='truck'
+          ? '大型車煞車距離長且具內輪差死角，請立即減速拉大安全車距！'
+          : '請立即減速並保持安全車距。';
+      document.getElementById('alertCode').textContent =
+        nearest.type==='truck'?'HEAVY TRUCK':nearest.type==='moto'?'MOTORCYCLE':'CAR';
+      logOnce('close_'+nearest.type,`⚠️ ${name}距離過近（${nearest.dist.toFixed(0)}m）`,'hi');
+    } else alert.classList.remove('show');
+  } else {
+    document.getElementById('mDist').innerHTML='--<small>m</small>';
+    document.getElementById('mWarn').textContent='--';
+    document.getElementById('mWarn').style.color='';
+    riskBox.classList.add('ok');
+    badge.textContent='無目標';
+    riskText.textContent='目前未偵測到車輛';
+    document.getElementById('alert').classList.remove('show');
+  }
+
+  const g=document.getElementById('rGlare'), dk=document.getElementById('rDark'),
+        bl=document.getElementById('rBlind');
+  g.textContent=state.glare?'Yes':'No'; g.className=state.glare?'yes':'no';
+  dk.textContent=state.dark?'Yes':'No'; dk.className=state.dark?'yes':'no';
+  bl.textContent=state.glare?'Yes':'No'; bl.className=state.glare?'yes':'no';
+  document.getElementById('glareNote').textContent = state.glare
+    ? '強光光暈面積超出門檻，可能遮蔽燈源邊界，已提高警示等級'
+    : state.dark
+      ? '環境照度不足：偵測到微弱亮源但無可辨識車燈，疑似未開燈車輛'
+      : '光斑邊界清晰，未發生光暈遮蔽';
+
+  if(state.glare) logOnce('glare','💡 偵測到強光眩光，辨識完整性下降','mid');
+  if(state.dark)  logOnce('dark','🌑 環境照度不足，可能有未開燈車輛','mid');
+}
+
+/* ---------- 互動 ---------- */
+const scenBtns=document.getElementById('scenBtns');
+SCENARIOS.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.innerHTML=`${i+1}. ${s.name}`;
+  b.title=s.desc;
+  b.onclick=()=>{
+    setMode('sim'); initScenario(i); state.tracks=[];
+    document.querySelectorAll('#scenBtns button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById('modeName').textContent=s.name;
+    document.getElementById('srcTag').textContent='模擬道路畫面';
+    log(`切換情境：${s.name}`);
+  };
+  scenBtns.appendChild(b);
+});
+
+function setMode(m){
+  state.mode=m;
+  document.getElementById('engine').textContent =
+    m==='sim' ? '光學幾何特徵與車型即時追蹤中'
+    : m==='camera' ? '車載鏡頭即時影像分析中'
+    : '上傳影像離線分析中';
+}
+
+document.getElementById('btnSim').onclick=()=>{
+  stopCamera(); setMode('sim'); initScenario(state.scenario); state.tracks=[];
+  document.getElementById('srcTag').textContent='模擬道路畫面';
+  log('已切換至模擬道路畫面');
+};
+
+document.getElementById('btnCam').onclick=async ()=>{
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}},audio:false});
+    stopCamera();
+    const v=document.createElement('video');
+    v.srcObject=stream; v.autoplay=true; v.muted=true; v.playsInline=true;
+    await v.play();
+    state.stream=stream; state.video=v; state.tracks=[];
+    setMode('camera');
+    document.getElementById('srcTag').textContent='車載鏡頭';
+    log('已開啟車載鏡頭');
+  }catch(e){
+    log('無法開啟鏡頭：'+e.message,'hi');
+    alert('無法開啟鏡頭。\n可能原因：瀏覽器未授權、非 HTTPS 環境，或裝置無鏡頭。\n\n可改用「模擬道路畫面」或「上傳照片/影片」。');
+  }
+};
+
+function stopCamera(){
+  if(state.stream){ state.stream.getTracks().forEach(t=>t.stop()); state.stream=null; }
+  state.video=null;
+}
+
+document.getElementById('btnUpload').onclick=()=>document.getElementById('file').click();
+document.getElementById('file').onchange=(e)=>{
+  const f=e.target.files[0]; if(!f) return;
+  stopCamera(); state.tracks=[];
+  const url=URL.createObjectURL(f);
+  if(f.type.startsWith('video')){
+    const v=document.createElement('video');
+    v.src=url; v.loop=true; v.muted=true; v.playsInline=true;
+    v.play().catch(()=>{});
+    state.uploadVideo=v; state.img=null;
+    setMode('upload');
+    document.getElementById('srcTag').textContent='上傳影片';
+    log('已載入上傳影片：'+f.name);
+  } else {
+    const im=new Image();
+    im.onload=()=>{
+      state.img=im; state.uploadVideo=null;
+      setMode('upload');
+      document.getElementById('srcTag').textContent='上傳照片';
+      log('已載入上傳照片：'+f.name);
+    };
+    im.src=url;
+  }
+};
+
+const sThr=document.getElementById('sThr'),
+      sGlare=document.getElementById('sGlare'),
+      sLine=document.getElementById('sLine');
+sThr.oninput=()=>{ state.thr=+sThr.value; document.getElementById('vThr').textContent=sThr.value; };
+sGlare.oninput=()=>{ state.glarePRef=+sGlare.value*1e5; document.getElementById('vGlare').textContent=sGlare.value; };
+sLine.oninput=()=>{ state.warnDist=+sLine.value; document.getElementById('vLine').textContent=sLine.value; };
+
+/* 除錯 / 驗證用 */
+window.__adas={
+  state, detectLights, classify, zFromY, spanK, glareIndex,
+  setScenario:(i)=>{ initScenario(i); state.tracks=[]; },
+  summary:()=>state.stats
+};
+
+/* ---------- 啟動 ---------- */
+initScenario(0);
+document.querySelector('#scenBtns button').classList.add('on');
+log('系統啟動，進入綜合夜間車流模擬');
+requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>夜間車載前後燈光偵測與三車型來車辨識系統｜大同大學資工系專題</title>
+<meta name="description" content="以純前端 Canvas 實作的夜間車燈偵測、三車型分類、單眼測距與眩光預警系統。零 GPU、零深度學習、零外部相依，可直接在瀏覽器執行。">
+<meta property="og:title" content="夜間車載前後燈光偵測與三車型來車辨識系統">
+<meta property="og:description" content="大同大學資訊工程學系專題 — 可執行的車燈偵測與車型辨識原型">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/s1.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1e26'/%3E%3Ccircle cx='20' cy='36' r='7' fill='%23ffd166'/%3E%3Ccircle cx='44' cy='36' r='7' fill='%23ffd166'/%3E%3Crect x='16' y='20' width='32' height='10' rx='4' fill='%2335d0e0'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#06090d; --bg2:#0a1119; --panel:#0e1620; --panel2:#111d29;
+    --line:#1c2b39; --line2:#24384a;
+    --txt:#e7eff8; --dim:#8ea4b9; --dim2:#657c91;
+    --cyan:#35d0e0; --amber:#ffb020; --violet:#a78bfa; --red:#ff4d4f; --green:#37d67a;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:
+      radial-gradient(1100px 620px at 15% -8%, #10303c 0%, transparent 62%),
+      radial-gradient(900px 500px at 88% 4%, #1a1533 0%, transparent 58%),
+      var(--bg);
+    color:var(--txt);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
+    line-height:1.7; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  a{color:var(--cyan);text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+
+  /* ---------- nav ---------- */
+  nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);
+    background:rgba(6,9,13,.78);border-bottom:1px solid rgba(28,43,57,.9)}
+  nav .in{max-width:1180px;margin:0 auto;padding:11px 22px;display:flex;align-items:center;gap:14px}
+  nav .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;white-space:nowrap}
+  nav .brand .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:14px;
+    background:linear-gradient(135deg,#0d3b45,#123040);border:1px solid #1d4a56}
+  nav .links{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+  nav .links a{font-size:12.5px;color:var(--dim);padding:6px 11px;border-radius:8px;transition:.16s;white-space:nowrap}
+  nav .links a:hover{color:var(--txt);background:#131f2b}
+  nav .cta{font-size:12.5px;padding:7px 14px;border-radius:9px;color:#04222a;font-weight:700;
+    background:linear-gradient(135deg,#4ee0ee,#22b8c8);white-space:nowrap}
+  @media(max-width:820px){nav .links{display:none}}
+
+  /* ---------- hero ---------- */
+  header.hero{padding:64px 0 40px;position:relative}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.5px;
+    color:#7fe6f2;border:1px solid #1d4a56;background:#0b1e26;padding:6px 13px;border-radius:999px;margin-bottom:20px}
+  .kicker i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green)}
+  h1{font-size:clamp(26px,4.4vw,44px);line-height:1.28;letter-spacing:-.5px;font-weight:800;
+    background:linear-gradient(180deg,#ffffff 10%,#a8c6dc 92%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{font-size:clamp(13.5px,1.6vw,16px);color:var(--dim);max-width:760px;margin-top:16px;line-height:1.85}
+  .lede b{color:#cfe4f3;font-weight:600}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;
+    padding:11px 20px;border-radius:11px;border:1px solid var(--line2);background:#111e2a;color:#dcebf8;transition:.18s}
+  .btn:hover{background:#17293a;border-color:#33506a;transform:translateY(-1px)}
+  .btn.p{background:linear-gradient(135deg,#0e7d8e,#0b5265);border-color:#1a95a8;color:#eafdff;
+    box-shadow:0 8px 26px rgba(26,149,168,.22)}
+  .btn.p:hover{background:linear-gradient(135deg,#1298ac,#0d657c)}
+  .btn.ghost{background:transparent}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:38px}
+  @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:linear-gradient(180deg,#0e1822,#0a1119);border:1px solid var(--line);
+    border-radius:13px;padding:15px 16px;position:relative;overflow:hidden}
+  .stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--cyan);opacity:.55}
+  .stat .k{font-size:11px;color:var(--dim2);letter-spacing:.3px}
+  .stat .v{font-size:24px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+  .stat .v small{font-size:11.5px;font-weight:500;color:var(--dim);margin-left:3px}
+  .stat:nth-child(2)::after{background:var(--green)}
+  .stat:nth-child(3)::after{background:var(--amber)}
+  .stat:nth-child(4)::after{background:var(--violet)}
+
+  /* ---------- section ---------- */
+  section{padding:56px 0;border-top:1px solid rgba(28,43,57,.55)}
+  .head{margin-bottom:26px}
+  .head .tag{font-size:11px;letter-spacing:1.6px;color:var(--cyan);font-weight:700;text-transform:uppercase}
+  .head h2{font-size:clamp(20px,2.8vw,28px);font-weight:800;margin-top:8px;letter-spacing:-.3px}
+  .head p{font-size:13.5px;color:var(--dim);margin-top:9px;max-width:720px}
+
+  /* ---------- demo ---------- */
+  .demo-shell{border:1px solid var(--line2);border-radius:16px;overflow:hidden;background:#070b10;
+    box-shadow:0 26px 70px rgba(0,0,0,.55)}
+  .demo-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0c141d;
+    border-bottom:1px solid var(--line)}
+  .dots{display:flex;gap:6px}
+  .dots i{width:9px;height:9px;border-radius:50%;background:#24384a;display:block}
+  .dots i:nth-child(1){background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+  .demo-bar .url{flex:1;font-family:var(--mono);font-size:11px;color:var(--dim2);
+    background:#080f16;border:1px solid #17222e;border-radius:7px;padding:5px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .demo-bar .live{font-size:10.5px;color:#7df0c0;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .demo-bar .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);
+    box-shadow:0 0 8px var(--green);animation:pulse 1.5s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+  iframe#demoFrame{display:block;width:100%;height:1250px;border:0;background:#070b10}
+  @media(max-width:1100px){iframe#demoFrame{height:1900px}}
+  @media(max-width:520px){iframe#demoFrame{height:2100px}}
+  .demo-note{font-size:11.5px;color:var(--dim2);margin-top:11px;line-height:1.75}
+
+  /* ---------- scenarios ---------- */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:900px){.grid3{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:600px){.grid3{grid-template-columns:1fr}}
+  .sc{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#0b131b;transition:.2s}
+  .sc:hover{border-color:#2e4a63;transform:translateY(-2px)}
+  .sc img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
+  .sc .bd{padding:12px 14px}
+  .sc .no{font-family:var(--mono);font-size:10.5px;color:var(--cyan);letter-spacing:1px}
+  .sc h3{font-size:13.5px;font-weight:700;margin-top:3px}
+  .sc p{font-size:11.5px;color:var(--dim);margin-top:5px;line-height:1.65}
+
+  /* ---------- pipeline ---------- */
+  .pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;counter-reset:st}
+  @media(max-width:980px){.pipe{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:600px){.pipe{grid-template-columns:repeat(2,1fr)}}
+  .step{background:linear-gradient(180deg,#0f1a24,#0a1119);border:1px solid var(--line);
+    border-radius:12px;padding:14px 12px;position:relative}
+  .step::before{counter-increment:st;content:counter(st,decimal-leading-zero);font-family:var(--mono);
+    font-size:10px;color:var(--cyan);opacity:.8;letter-spacing:1px}
+  .step b{display:block;font-size:12.5px;margin-top:5px;line-height:1.45}
+  .step span{display:block;font-size:10.5px;color:var(--dim2);margin-top:5px;line-height:1.6}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+  @media(max-width:820px){.two{grid-template-columns:1fr}}
+  .box{background:linear-gradient(180deg,#0e1822,#0a1119);border:1px solid var(--line);border-radius:13px;padding:18px}
+  .box h3{font-size:14px;margin-bottom:11px;display:flex;align-items:center;gap:8px}
+  .box h3::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 9px var(--cyan)}
+  .box ul{list-style:none;font-size:12.5px;color:#b9cddd}
+  .box li{padding-left:15px;position:relative;margin-bottom:8px;line-height:1.72}
+  .box li::before{content:"▸";position:absolute;left:0;color:var(--cyan);font-size:10px;top:2px}
+  .box li b{color:#e2eef8}
+
+  /* ---------- table ---------- */
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #16222e}
+  th{font-size:11px;letter-spacing:.6px;color:var(--dim2);font-weight:600;text-transform:uppercase}
+  td{color:#c2d5e5}
+  tbody tr:hover{background:#0d1720}
+  td.num{font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:12px}
+  .ok{color:var(--green)}.warn{color:var(--amber)}
+
+  /* ---------- downloads ---------- */
+  .dl{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media(max-width:700px){.dl{grid-template-columns:1fr}}
+  .dl a{display:flex;align-items:center;gap:13px;padding:15px 16px;border:1px solid var(--line);
+    border-radius:12px;background:#0c1520;transition:.18s;color:inherit}
+  .dl a:hover{border-color:#2e4a63;background:#111d29;transform:translateY(-2px)}
+  .dl .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:17px;
+    background:#101d29;border:1px solid #1e2f3e;flex-shrink:0}
+  .dl .t{font-size:13px;font-weight:600}
+  .dl .s{font-size:11px;color:var(--dim2);margin-top:2px}
+  .dl .ar{margin-left:auto;color:var(--dim2);font-size:15px}
+
+  footer{padding:34px 0 46px;border-top:1px solid rgba(28,43,57,.55);margin-top:18px}
+  footer .in{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--dim2)}
+  footer .r{margin-left:auto;font-family:var(--mono);font-size:10.5px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="in">
+    <div class="brand"><span class="ic">🚗</span>車燈偵測與車型辨識</div>
+    <div class="links">
+      <a href="#demo">線上展示</a>
+      <a href="#scenarios">六情境</a>
+      <a href="#method">技術方法</a>
+      <a href="#result">實驗結果</a>
+      <a href="#download">下載</a>
+    </div>
+    <a class="cta" href="demo.html">開啟全螢幕 Demo</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker"><i></i>大同大學資訊工程學系 專題製作 ｜ 系統可即時執行</div>
+    <h1>夜間車載前後燈光偵測<br>與三車型來車辨識暨眩光預警系統</h1>
+    <p class="lede">
+      在夜間或低照度環境，車燈是唯一穩定可見的車輛特徵。本系統以<b>純前端 Canvas</b> 實作完整影像處理管線：
+      以 <b>V=max(R,G,B)</b> 克服紅色尾燈在灰階下消失的問題，用 <b>Top-hat 局部背景相減</b> 分離燈源，
+      再以 <b>幾何配對與尺度不變量 K</b> 判別大卡車／汽車／機車，最後完成<b>單眼測距、眩光評估與過近告警</b>。
+      全程 <b>零 GPU、零深度學習、零外部相依</b>，可直接在瀏覽器或車機端執行。
+    </p>
+    <div class="actions">
+      <a class="btn p" href="#demo">▶ 直接看系統運作</a>
+      <a class="btn" href="downloads/report.docx">📄 下載專題報告</a>
+      <a class="btn ghost" href="downloads/slides.pptx">📊 下載簡報</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">車燈偵測率</div><div class="v">98.1<small>%</small></div></div>
+      <div class="stat"><div class="k">三車型分類正確率</div><div class="v">95.7<small>%</small></div></div>
+      <div class="stat"><div class="k">單張處理時間</div><div class="v">&lt;10<small>ms</small></div></div>
+      <div class="stat"><div class="k">系統檔案大小</div><div class="v">47<small>KB</small></div></div>
+    </div>
+  </div>
+</header>
+
+<section id="demo">
+  <div class="wrap">
+    <div class="head">
+      <div class="tag">Live Demo</div>
+      <h2>系統實際運作畫面</h2>
+      <p>下方即為完整系統，可直接操作：切換六個測試情境、拖動門檻滑桿、觀察三車型計數與告警變化。也可開啟車載鏡頭或上傳自己的照片／影片。</p>
+    </div>
+    <div class="demo-shell">
+      <div class="demo-bar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="url">adas://night-light-detection — 640×360 detection pipeline</div>
+        <div class="live">RUNNING</div>
+      </div>
+      <iframe id="demoFrame" src="demo.html" title="車燈偵測系統即時展示" loading="lazy"></iframe>
+    </div>
+    <p class="demo-note">
+      提示：點「快速測試情境」按鈕切換場景；右側三個滑桿分別控制 Top-hat 響應門檻、眩光光度門檻與過近警告距離。
+      若畫面未自動載入，請<a href="demo.html" target="_blank">另開全螢幕版本</a>。
+    </p>
+  </div>
+</section>
+
+<section id="scenarios">
+  <div class="wrap">
+    <div class="head">
+      <div class="tag">Test Scenarios</div>
+      <h2>六個驗證情境</h2>
+      <p>涵蓋正常混合車流、極端眩光、未開燈、尾燈辨識與大型車示廓燈缺失等邊界條件，每項皆對應報告中的實驗章節。</p>
+    </div>
+    <div class="grid3">
+      <div class="sc"><img src="assets/s1.png" alt="情境一 綜合夜間車流" loading="lazy">
+        <div class="bd"><div class="no">SCENARIO 01</div><h3>綜合夜間車流</h3>
+        <p>大卡車、汽車、機車混合接近，驗證同時多目標分類與計數。</p></div></div>
+      <div class="sc"><img src="assets/s2.png" alt="情境二 遠光燈眩光" loading="lazy">
+        <div class="bd"><div class="no">SCENARIO 02</div><h3>遠光燈眩光漏檢</h3>
+        <p>大面積光暈造成燈源黏連，驗證峰值切分與眩光評分。</p></div></div>
+      <div class="sc"><img src="assets/s3.png" alt="情境三 夜間過暗未開燈" loading="lazy">
+        <div class="bd"><div class="no">SCENARIO 03</div><h3>夜間過暗未開燈</h3>
+        <p>環境照度不足且車輛未開燈，系統應回報照度不足而非誤判。</p></div></div>
+      <div class="sc"><img src="assets/s4.png" alt="情境四 前車尾燈逼近" loading="lazy">
+        <div class="bd"><div class="no">SCENARIO 04</div><h3>前車尾燈逼近警告</h3>
+        <p>純紅尾燈在灰階下幾乎消失，驗證 V=max(R,G,B) 的必要性。</p></div></div>
+      <div class="sc"><img src="assets/s5.png" alt="情境五 大卡車示廓燈" loading="lazy">
+        <div class="bd"><div class="no">SCENARIO 05</div><h3>大卡車逼近（示廓燈）</h3>
+        <p>車頂五顆示廓燈完整可見，以標記燈直接判定大型車。</p></div></div>
+      <div class="sc"><img src="assets/s6.png" alt="情境六 示廓燈缺失" loading="lazy">
+        <div class="bd"><div class="no">SCENARIO 06</div><h3>大卡車示廓燈缺失</h3>
+        <p>示廓燈故障，僅靠尺度不變量 K 與寬燈距仍可正確判型。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <div class="head">
+      <div class="tag">Method</div>
+      <h2>六階段處理管線</h2>
+      <p>每個階段都可在瀏覽器 DevTools 中逐步驗證，沒有黑箱模型。整體設計目標是「可解釋、可在車機端即時執行」。</p>
+    </div>
+    <div class="pipe">
+      <div class="step"><b>V = max(R,G,B)</b><span>保留紅色尾燈能量，避免灰階轉換後消失</span></div>
+      <div class="step"><b>Top-hat 背景相減</b><span>16 px 箱型濾波估計局部背景，分離點狀燈源</span></div>
+      <div class="step"><b>連通元件標記</b><span>8 鄰域掃描，取得每個亮源的面積與質心</span></div>
+      <div class="step"><b>峰值切分</b><span>以高亮度燈芯門檻拆解光暈造成的黏連</span></div>
+      <div class="step"><b>幾何配對與分類</b><span>水平配對＋尺度不變量 K 判別三車型</span></div>
+      <div class="step"><b>測距與告警</b><span>針孔模型還原距離，計算眩光指數與風險等級</span></div>
+    </div>
+
+    <div class="two">
+      <div class="box">
+        <h3>三個關鍵設計決策</h3>
+        <ul>
+          <li><b>為何不用灰階：</b>純紅尾燈 (255,0,0) 的亮度 Y 僅 76，與瀝青路面差距不足，會在轉灰階時被抹掉。改用 V=max(R,G,B) 可保留單通道高值。</li>
+          <li><b>為何不用深度學習：</b>需 GPU 與數百 MB 權重，車機端成本高且不可解釋。本方法全 CPU、單張 &lt;10 ms、每個判斷都能回溯到幾何量。</li>
+          <li><b>為何 K 與距離無關：</b>距離變 n 倍時，像素燈距 spanPx 與「燈心到地平線」的像素高差同時除以 n，相除後消去，因此可作為尺度不變的車型特徵。</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>實作中修正的問題</h3>
+        <ul>
+          <li><b>測距偏低 35%：</b>原本取燈源下緣，受車體遮蔽影響；改取燈心後誤差回到合理範圍。</li>
+          <li><b>示廓燈誤判：</b>偵測順序若在配對前，會把大型車雙主燈誤認為示廓燈；改為先配對、後判示廓燈。</li>
+          <li><b>光暈黏連：</b>加入高亮度燈芯門檻（雙門檻機制），先定位燈芯再處理光暈。</li>
+          <li><b>重複計數：</b>同一輛車被多次偵測，以位置與垂直重疊度去重，保留面積較大者。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="result">
+  <div class="wrap">
+    <div class="head">
+      <div class="tag">Evaluation</div>
+      <h2>實驗結果</h2>
+      <p>三車型 × 十個距離（10–45 m）× 七次重複，共 210 個測試影格。測距誤差以中位數絕對百分比誤差（MdAPE）表示。</p>
+    </div>
+    <div class="box" style="padding:6px 4px">
+      <table>
+        <thead><tr><th>評估項目</th><th>結果</th><th>說明</th></tr></thead>
+        <tbody>
+          <tr><td>車燈偵測率</td><td class="num ok">98.1% (206/210)</td><td>45 m 邊界與強眩光情境下仍有少數漏檢</td></tr>
+          <tr><td>三車型分類正確率</td><td class="num ok">95.7% (201/210)</td><td>錯誤集中於 45 m 外燈距過小的影格</td></tr>
+          <tr><td>測距誤差 10–20 m</td><td class="num">MdAPE 3.1%</td><td>市區低速與路口場景主要工作區間</td></tr>
+          <tr><td>測距誤差 25–35 m</td><td class="num">MdAPE 4.6%</td><td>一般道路巡航距離</td></tr>
+          <tr><td>測距誤差 40–45 m</td><td class="num warn">MdAPE 10.1%</td><td>燈源僅數像素，1 px 誤差即造成顯著偏差</td></tr>
+          <tr><td>單張處理時間</td><td class="num ok">&lt;10 ms</td><td>640×360 偵測解析度，純 CPU 單執行緒</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="demo-note" style="margin-top:14px">
+      完整數據（210 筆原始紀錄）收錄於交付包的 <code style="font-family:var(--mono);color:#a9c4d8">assets/bench.json</code>，
+      可自行重算驗證。
+    </p>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <div class="head">
+      <div class="tag">Downloads</div>
+      <h2>完整交付文件</h2>
+      <p>書面報告、上台簡報、A0 海報與可直接執行的系統原始檔。</p>
+    </div>
+    <div class="dl">
+      <a href="downloads/report.docx" download>
+        <span class="ic">📄</span>
+        <span><span class="t">專題報告（Word）</span><span class="s">七章完整書面報告，約 14,000 字、7 表 4 圖</span></span>
+        <span class="ar">↓</span>
+      </a>
+      <a href="downloads/slides.pptx" download>
+        <span class="ic">📊</span>
+        <span><span class="t">專題簡報（PowerPoint）</span><span class="s">16 頁，建議 12–15 分鐘口試節奏</span></span>
+        <span class="ar">↓</span>
+      </a>
+      <a href="downloads/poster.pdf" download>
+        <span class="ic">🖼</span>
+        <span><span class="t">A0 海報（PDF）</span><span class="s">594×841 mm 直式，可直接送印</span></span>
+        <span class="ar">↓</span>
+      </a>
+      <a href="downloads/package.zip" download>
+        <span class="ic">📦</span>
+        <span><span class="t">完整交付包（ZIP）</span><span class="s">報告＋簡報＋海報＋系統原始檔＋MATLAB 版</span></span>
+        <span class="ar">↓</span>
+      </a>
+    </div>
+    <p class="demo-note" style="margin-top:14px">
+      系統原始檔為單一 HTML（47 KB，零外部相依），可直接雙擊開啟，不需伺服器或安裝任何環境。
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap in">
+    <span>大同大學資訊工程學系 ｜ 專題製作</span>
+    <span>夜間車載前後燈光偵測與三車型來車辨識暨眩光預警系統</span>
+    <span class="r">v1.0 · Canvas pipeline · 640×360</span>
+  </div>
+</footer>
+
+</body>
+</html>
