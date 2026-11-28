@@ -144,18 +144,6 @@
   td.num{font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:12px}
   .ok{color:var(--green)}.warn{color:var(--amber)}
 
-  /* ---------- downloads ---------- */
-  .dl{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-  @media(max-width:700px){.dl{grid-template-columns:1fr}}
-  .dl a{display:flex;align-items:center;gap:13px;padding:15px 16px;border:1px solid var(--line);
-    border-radius:12px;background:#0c1520;transition:.18s;color:inherit}
-  .dl a:hover{border-color:#2e4a63;background:#111d29;transform:translateY(-2px)}
-  .dl .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:17px;
-    background:#101d29;border:1px solid #1e2f3e;flex-shrink:0}
-  .dl .t{font-size:13px;font-weight:600}
-  .dl .s{font-size:11px;color:var(--dim2);margin-top:2px}
-  .dl .ar{margin-left:auto;color:var(--dim2);font-size:15px}
-
   footer{padding:34px 0 46px;border-top:1px solid rgba(28,43,57,.55);margin-top:18px}
   footer .in{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--dim2)}
   footer .r{margin-left:auto;font-family:var(--mono);font-size:10.5px}
@@ -171,7 +159,6 @@
       <a href="#scenarios">六情境</a>
       <a href="#method">技術方法</a>
       <a href="#result">實驗結果</a>
-      <a href="#download">下載</a>
     </div>
     <a class="cta" href="demo.html">開啟全螢幕 Demo</a>
   </div>
@@ -189,8 +176,7 @@
     </p>
     <div class="actions">
       <a class="btn p" href="#demo">▶ 直接看系統運作</a>
-      <a class="btn" href="downloads/report.docx">📄 下載專題報告</a>
-      <a class="btn ghost" href="downloads/slides.pptx">📊 下載簡報</a>
+      <a class="btn ghost" href="demo.html">開啟全螢幕 Demo</a>
     </div>
 
     <div class="stats">
@@ -229,7 +215,7 @@
     <div class="head">
       <div class="tag">Test Scenarios</div>
       <h2>六個驗證情境</h2>
-      <p>涵蓋正常混合車流、極端眩光、未開燈、尾燈辨識與大型車示廓燈缺失等邊界條件，每項皆對應報告中的實驗章節。</p>
+      <p>涵蓋正常混合車流、極端眩光、未開燈、尾燈辨識與大型車示廓燈缺失等邊界條件，每項皆可由系統即時重現。</p>
     </div>
     <div class="grid3">
       <div class="sc"><img src="assets/s1.png" alt="情境一 綜合夜間車流" loading="lazy">
@@ -313,43 +299,7 @@
       </table>
     </div>
     <p class="demo-note" style="margin-top:14px">
-      完整數據（210 筆原始紀錄）收錄於交付包的 <code style="font-family:var(--mono);color:#a9c4d8">assets/bench.json</code>，
-      可自行重算驗證。
-    </p>
-  </div>
-</section>
-
-<section id="download">
-  <div class="wrap">
-    <div class="head">
-      <div class="tag">Downloads</div>
-      <h2>完整交付文件</h2>
-      <p>書面報告、上台簡報、A0 海報與可直接執行的系統原始檔。</p>
-    </div>
-    <div class="dl">
-      <a href="downloads/report.docx" download>
-        <span class="ic">📄</span>
-        <span><span class="t">專題報告（Word）</span><span class="s">七章完整書面報告，約 14,000 字、7 表 4 圖</span></span>
-        <span class="ar">↓</span>
-      </a>
-      <a href="downloads/slides.pptx" download>
-        <span class="ic">📊</span>
-        <span><span class="t">專題簡報（PowerPoint）</span><span class="s">16 頁，建議 12–15 分鐘口試節奏</span></span>
-        <span class="ar">↓</span>
-      </a>
-      <a href="downloads/poster.pdf" download>
-        <span class="ic">🖼</span>
-        <span><span class="t">A0 海報（PDF）</span><span class="s">594×841 mm 直式，可直接送印</span></span>
-        <span class="ar">↓</span>
-      </a>
-      <a href="downloads/package.zip" download>
-        <span class="ic">📦</span>
-        <span><span class="t">完整交付包（ZIP）</span><span class="s">報告＋簡報＋海報＋系統原始檔＋MATLAB 版</span></span>
-        <span class="ar">↓</span>
-      </a>
-    </div>
-    <p class="demo-note" style="margin-top:14px">
-      系統原始檔為單一 HTML（47 KB，零外部相依），可直接雙擊開啟，不需伺服器或安裝任何環境。
+      本系統為單一 HTML（47 KB，零外部相依），可直接在瀏覽器執行，不需伺服器或安裝任何環境。
     </p>
   </div>
 </section>
