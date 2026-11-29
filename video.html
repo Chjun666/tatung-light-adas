@@ -46,9 +46,10 @@
     color:inherit;font-family:inherit;width:100%}
   .ch:hover{border-color:#2e4a63;background:#111d29;transform:translateY(-2px)}
   .ch .t{font-family:ui-monospace,monospace;font-size:12px;color:var(--cyan);
-    padding-top:2px;min-width:44px}
-  .ch .b{font-size:13.5px;font-weight:600}
-  .ch .s{font-size:11.5px;color:var(--dim2);margin-top:4px;line-height:1.6}
+    padding-top:2px;min-width:44px;flex:0 0 auto}
+  .ch .txt{flex:1;min-width:0}
+  .ch .b{display:block;font-size:13.5px;font-weight:600;line-height:1.4}
+  .ch .s{display:block;font-size:11.5px;color:var(--dim2);margin-top:5px;line-height:1.6}
   .dl{margin:40px 0 60px;display:flex;gap:12px;flex-wrap:wrap}
   .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:10px;
     border:1px solid #24384a;background:#0e1a25;color:#cfe0ef;text-decoration:none;font-size:13.5px;
@@ -101,23 +102,23 @@
 
   <div class="chapters" id="chapters">
     <button class="ch" data-t="1"><span class="t">00:01</span>
-      <span><span class="b">系統簡介</span><span class="s">題目、定位與技術路線</span></span></button>
+      <span class="txt"><span class="b">系統簡介</span><span class="s">題目、定位與技術路線</span></span></button>
     <button class="ch" data-t="17"><span class="t">00:17</span>
-      <span><span class="b">問題背景</span><span class="s">夜間致死率與車燈特徵</span></span></button>
+      <span class="txt"><span class="b">問題背景</span><span class="s">夜間致死率與車燈特徵</span></span></button>
     <button class="ch" data-t="40"><span class="t">00:40</span>
-      <span><span class="b">系統實際運作</span><span class="s">即時偵測與告警畫面</span></span></button>
+      <span class="txt"><span class="b">系統實際運作</span><span class="s">即時偵測與告警畫面</span></span></button>
     <button class="ch" data-t="57"><span class="t">00:57</span>
-      <span><span class="b">管線（一）</span><span class="s">亮度通道到燈源分離</span></span></button>
+      <span class="txt"><span class="b">管線（一）</span><span class="s">亮度通道到燈源分離</span></span></button>
     <button class="ch" data-t="79"><span class="t">01:19</span>
-      <span><span class="b">管線（二）</span><span class="s">配對、分類、測距與告警</span></span></button>
+      <span class="txt"><span class="b">管線（二）</span><span class="s">配對、分類、測距與告警</span></span></button>
     <button class="ch" data-t="105"><span class="t">01:45</span>
-      <span><span class="b">邊界情境</span><span class="s">眩光與未開燈</span></span></button>
+      <span class="txt"><span class="b">邊界情境</span><span class="s">眩光與未開燈</span></span></button>
     <button class="ch" data-t="128"><span class="t">02:08</span>
-      <span><span class="b">大型車辨識</span><span class="s">示廓燈與燈距判型</span></span></button>
+      <span class="txt"><span class="b">大型車辨識</span><span class="s">示廓燈與燈距判型</span></span></button>
     <button class="ch" data-t="152"><span class="t">02:32</span>
-      <span><span class="b">實驗結果</span><span class="s">偵測率、分類率、延遲</span></span></button>
+      <span class="txt"><span class="b">實驗結果</span><span class="s">偵測率、分類率、延遲</span></span></button>
     <button class="ch" data-t="175"><span class="t">02:55</span>
-      <span><span class="b">結語</span><span class="s">線上執行與網址</span></span></button>
+      <span class="txt"><span class="b">結語</span><span class="s">線上執行與網址</span></span></button>
   </div>
 
   <div class="dl">
