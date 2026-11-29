@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>系統介紹影片｜夜間車載前後燈光偵測與三車型來車辨識</title>
+<style>
+  :root{
+    --bg:#070d13; --bg2:#0b1620; --line:rgba(53,208,224,.18);
+    --cyan:#35d0e0; --txt:#e8f2fa; --dim:#8aa4b9; --dim2:#5d7488;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  nav{border-bottom:1px solid rgba(28,43,57,.6);background:rgba(7,13,19,.9);
+    position:sticky;top:0;z-index:20;backdrop-filter:blur(10px)}
+  nav .in{max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:16px}
+  nav .brand{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700}
+  nav .brand span.ic{width:30px;height:30px;border-radius:9px;background:#0f2230;
+    border:1px solid #1e3345;display:grid;place-items:center;font-size:15px}
+  nav .links{margin-left:auto;display:flex;gap:22px;font-size:13px}
+  nav .links a{color:var(--dim);text-decoration:none;transition:.2s}
+  nav .links a:hover{color:var(--cyan)}
+  nav .links a.on{color:var(--cyan)}
+  header{padding:56px 0 30px}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--cyan);
+    border:1px solid var(--line);background:rgba(53,208,224,.06);
+    padding:6px 14px;border-radius:20px;letter-spacing:1px}
+  .kicker i{width:6px;height:6px;border-radius:50%;background:var(--cyan)}
+  h1{font-size:38px;line-height:1.3;margin:20px 0 14px;letter-spacing:.5px}
+  h1 em{font-style:normal;color:var(--cyan)}
+  .lede{font-size:15px;color:var(--dim);line-height:1.9;max-width:820px}
+  .player{margin:34px 0 10px;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    background:#000;box-shadow:0 24px 70px -30px rgba(0,0,0,.9)}
+  video{display:block;width:100%;height:auto;background:#000}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 26px;font-size:12.5px;color:var(--dim2);
+    padding:14px 4px 0}
+  .meta b{color:var(--dim);font-weight:600}
+  .chapters{margin:44px 0 10px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:860px){.chapters{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.chapters{grid-template-columns:1fr}h1{font-size:28px}}
+  .ch{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border:1px solid rgba(30,47,62,.9);
+    border-radius:12px;background:#0c1520;cursor:pointer;transition:.18s;text-align:left;
+    color:inherit;font-family:inherit;width:100%}
+  .ch:hover{border-color:#2e4a63;background:#111d29;transform:translateY(-2px)}
+  .ch .t{font-family:ui-monospace,monospace;font-size:12px;color:var(--cyan);
+    padding-top:2px;min-width:44px}
+  .ch .b{font-size:13.5px;font-weight:600}
+  .ch .s{font-size:11.5px;color:var(--dim2);margin-top:4px;line-height:1.6}
+  .dl{margin:40px 0 60px;display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:10px;
+    border:1px solid #24384a;background:#0e1a25;color:#cfe0ef;text-decoration:none;font-size:13.5px;
+    font-weight:600;transition:.2s}
+  .btn:hover{border-color:#35566f;background:#122130}
+  .btn.p{background:linear-gradient(135deg,#35d0e0,#2ba7c4);color:#062028;border-color:transparent}
+  footer{border-top:1px solid rgba(28,43,57,.6);padding:26px 0 44px;font-size:12px;color:var(--dim2);
+    display:flex;gap:18px;flex-wrap:wrap}
+  footer span:last-child{margin-left:auto;font-family:ui-monospace,monospace}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="in">
+    <div class="brand"><span class="ic">🚗</span>車燈偵測與車型辨識</div>
+    <div class="links">
+      <a href="index.html">首頁</a>
+      <a href="index.html#demo">線上展示</a>
+      <a href="index.html#scenarios">六情境</a>
+      <a href="index.html#method">技術方法</a>
+      <a href="video.html" class="on">介紹影片</a>
+    </div>
+  </div>
+</nav>
+
+<header class="wrap">
+  <div class="kicker"><i></i>SYSTEM INTRODUCTION · 3 分 09 秒</div>
+  <h1>夜間車載前後燈光偵測<br>與<em>三車型來車辨識</em>暨眩光預警系統</h1>
+  <p class="lede">
+    從問題背景、六階段偵測管線、到實際系統操作與實驗數據，完整介紹這套以純前端 Canvas 實作、
+    零 GPU、零深度學習的夜間車燈偵測系統。影片含中文字幕與旁白，可直接用於專題口試播放。
+  </p>
+
+  <div class="player">
+    <video id="v" controls preload="metadata" playsinline poster="assets/video_poster.jpg">
+      <source src="video/intro.mp4" type="video/mp4">
+      <track kind="subtitles" src="video/intro.srt" srclang="zh-TW" label="繁體中文" default>
+      您的瀏覽器不支援影片播放，請下載影片檔。
+    </video>
+  </div>
+
+  <div class="meta">
+    <span><b>解析度</b> 1920×1080</span>
+    <span><b>長度</b> 3:09</span>
+    <span><b>旁白</b> 中文（zh-TW）</span>
+    <span><b>字幕</b> 繁體中文（可切換）</span>
+    <span><b>檔案</b> 22 MB</span>
+  </div>
+
+  <div class="chapters" id="chapters">
+    <button class="ch" data-t="1"><span class="t">00:01</span>
+      <span><span class="b">系統簡介</span><span class="s">題目、定位與技術路線</span></span></button>
+    <button class="ch" data-t="17"><span class="t">00:17</span>
+      <span><span class="b">問題背景</span><span class="s">夜間致死率與車燈特徵</span></span></button>
+    <button class="ch" data-t="40"><span class="t">00:40</span>
+      <span><span class="b">系統實際運作</span><span class="s">即時偵測與告警畫面</span></span></button>
+    <button class="ch" data-t="57"><span class="t">00:57</span>
+      <span><span class="b">管線（一）</span><span class="s">亮度通道到燈源分離</span></span></button>
+    <button class="ch" data-t="79"><span class="t">01:19</span>
+      <span><span class="b">管線（二）</span><span class="s">配對、分類、測距與告警</span></span></button>
+    <button class="ch" data-t="105"><span class="t">01:45</span>
+      <span><span class="b">邊界情境</span><span class="s">眩光與未開燈</span></span></button>
+    <button class="ch" data-t="128"><span class="t">02:08</span>
+      <span><span class="b">大型車辨識</span><span class="s">示廓燈與燈距判型</span></span></button>
+    <button class="ch" data-t="152"><span class="t">02:32</span>
+      <span><span class="b">實驗結果</span><span class="s">偵測率、分類率、延遲</span></span></button>
+    <button class="ch" data-t="175"><span class="t">02:55</span>
+      <span><span class="b">結語</span><span class="s">線上執行與網址</span></span></button>
+  </div>
+
+  <div class="dl">
+    <a class="btn p" href="video/intro.mp4" download>⬇ 下載影片（MP4, 22 MB）</a>
+    <a class="btn" href="video/intro.srt" download>⬇ 下載字幕（SRT）</a>
+    <a class="btn" href="index.html#demo">▶ 直接操作系統</a>
+  </div>
+</header>
+
+<footer class="wrap">
+  <span>大同大學資訊工程學系 ｜ 專題製作</span>
+  <span>夜間車載前後燈光偵測與三車型來車辨識暨眩光預警系統</span>
+  <span>v1.0 · 1920×1080 · H.264</span>
+</footer>
+
+<script>
+  const v = document.getElementById('v');
+  document.querySelectorAll('.ch').forEach(b => {
+    b.addEventListener('click', () => {
+      v.currentTime = parseFloat(b.dataset.t);
+      v.play();
+      v.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
+</script>
+</body>
+</html>
