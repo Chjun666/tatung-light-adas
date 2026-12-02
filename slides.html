@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>系展簡報 ｜ 夜間車燈偵測與三車型辨識暨眩光預警系統</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#2b3441;--fg:#e6edf3;--dim:#8b949e;--acc:#4da3ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 64px}
+h1{font-size:22px;margin:0 0 6px;letter-spacing:.01em}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 22px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;text-decoration:none;font-size:13.5px;font-weight:700;
+  background:var(--acc);color:#08111c;border:1px solid transparent}
+.btn.ghost{background:transparent;color:#c9d7e6;border-color:#2c3947}
+.btn:hover{filter:brightness(1.08)}
+.note{background:var(--card);border:1px solid #21262d;border-radius:12px;padding:14px 16px;font-size:13px;color:#a9b6c6;margin:0 0 24px}
+.note b{color:var(--fg)}
+.note code{background:#0b1420;padding:1px 6px;border-radius:5px;color:#7fc4ff;font-size:12.5px}
+h2{font-size:15px;margin:30px 0 12px;padding-bottom:8px;border-bottom:1px solid #21262d;letter-spacing:.02em}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.sl{background:#0b0f14;border:1px solid #21262d;border-radius:10px;overflow:hidden;transition:.18s}
+.sl:hover{border-color:#3b4a5e;transform:translateY(-2px)}
+.sl img{display:block;width:100%;height:auto}
+.sl .cap{padding:9px 12px;font-size:12px;color:var(--dim);display:flex;gap:8px;align-items:baseline}
+.sl .cap i{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:var(--acc);font-style:normal;letter-spacing:.06em}
+.sl .cap b{color:var(--fg);font-weight:600;font-size:12.5px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid #1b232d}
+th{font-size:11.5px;color:var(--dim);font-weight:600;letter-spacing:.04em}
+td.n{font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,monospace;color:#9fd0ff}
+.foot{color:#6e7b8c;font-size:12px;margin-top:34px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>系展簡報（10 頁）與講稿</h1>
+  <p class="sub">大同大學資訊工程學系 115 學年度專題 ｜ 夜間車載前後燈光偵測與三車型來車辨識暨眩光預警系統</p>
+
+  <div class="bar">
+    <a class="btn" href="downloads/deck-night-lamp.pptx?v=b05633a4" download>⬇ 簡報檔 PPTX（1.7 MB）</a>
+    <a class="btn ghost" href="downloads/script-and-qa.docx?v=c870c13d" download>⬇ 講稿與答詢 DOCX</a>
+  </div>
+
+  <div class="note">
+    <b>簡報</b>　10 頁 16:9，深色底、大字。<code>講稿已寫進每頁備忘稿</code>，開 PowerPoint 的「簡報者檢視」就能看到，不用另外拿紙。<br>
+    <b>講稿文件</b>　含逐頁講稿、時間控管表、五個不能說錯的數字、21 題答詢準備。<br>
+    <b>總時長</b>　約 11 分 05 秒。現場給 8 分鐘時，第 4、6 頁是骨幹，第 8 頁整頁可跳過。
+  </div>
+
+  <h2>時間配置</h2>
+  <table>
+    <thead><tr><th>頁</th><th>內容</th><th>秒數</th><th>累計</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td>封面</td><td class="n">0:40</td><td class="n">0:40</td></tr>
+      <tr><td class="n">2</td><td>動機</td><td class="n">1:00</td><td class="n">1:40</td></tr>
+      <tr><td class="n">3</td><td>系統流程</td><td class="n">1:10</td><td class="n">2:50</td></tr>
+      <tr><td class="n">4</td><td>四個關鍵設計</td><td class="n">1:30</td><td class="n">4:20</td></tr>
+      <tr><td class="n">5</td><td>偵測效果</td><td class="n">0:45</td><td class="n">5:05</td></tr>
+      <tr><td class="n">6</td><td>眩光量測（重點）</td><td class="n">1:50</td><td class="n">6:55</td></tr>
+      <tr><td class="n">7</td><td>量化結果</td><td class="n">1:10</td><td class="n">8:05</td></tr>
+      <tr><td class="n">8</td><td>零工具箱</td><td class="n">0:50</td><td class="n">8:55</td></tr>
+      <tr><td class="n">9</td><td>限制</td><td class="n">1:00</td><td class="n">9:55</td></tr>
+      <tr><td class="n">10</td><td>結論</td><td class="n">1:10</td><td class="n">11:05</td></tr>
+    </tbody>
+  </table>
+
+  <h2>10 頁預覽</h2>
+  <div class="grid">
+    <a class="sl" href="downloads/deck-night-lamp.pptx?v=b05633a4" download><img src="assets/deck/s01.jpg" alt="第 1 頁"><div class="cap"><i>01</i><b>封面</b>　三個數字開場</div></a>
+    <a class="sl" href="downloads/deck-night-lamp.pptx?v=b05633a4" download><img src="assets/deck/s02.jpg" alt="第 2 頁"><div class="cap"><i>02</i><b>動機</b>　夜間事故與盲駕</div></a>
+    <a class="sl" href="downloads/deck-night-lamp.pptx?v=b05633a4" download><img src="assets/deck/s03.jpg" alt="第 3 頁"><div class="cap"><i>03</i><b>系統流程</b>　四階段與三個設計決定</div></a>
+    <a class="sl" href="downloads/deck-night-lamp.pptx?v=b05633a4" download><img src="assets/deck/s04.jpg" alt="第 4 頁"><div class="cap"><i>04</i><b>四個關鍵設計</b>　全場核心</div></a>
+    <a class="sl" href="downloads/deck-night-lamp.pptx?v=b05633a4" download><img src="assets/deck/s05.jpg" alt="第 5 頁"><div class="cap"><i>05</i><b>偵測效果</b>　輸入對照輸出</div></a>
+    <a class="sl" href="downloads/deck-night-lamp.pptx?v=b05633a4" download><img src="assets/deck/s06.jpg" alt="第 6 頁"><div class="cap"><i>06</i><b>眩光量測</b>　兩種錯法與物理孔徑</div></a>
+    <a class="sl" href="downloads/deck-night-lamp.pptx?v=b05633a4" download><img src="assets/deck/s07.jpg" alt="第 7 頁"><div class="cap"><i>07</i><b>量化結果</b>　50 個場景與改進歷程</div></a>
+    <a class="sl" href="downloads/deck-night-lamp.pptx?v=b05633a4" download><img src="assets/deck/s08.jpg" alt="第 8 頁"><div class="cap"><i>08</i><b>零工具箱</b>　可重現性</div></a>
+    <a class="sl" href="downloads/deck-night-lamp.pptx?v=b05633a4" download><img src="assets/deck/s09.jpg" alt="第 9 頁"><div class="cap"><i>09</i><b>限制</b>　四種會失準的情況</div></a>
+    <a class="sl" href="downloads/deck-night-lamp.pptx?v=b05633a4" download><img src="assets/deck/s10.jpg" alt="第 10 頁"><div class="cap"><i>10</i><b>結論</b>　三句帶得走的話</div></a>
+  </div>
+
+  <div class="foot">指導教授：蔡佳勝　｜　組員：I4B58 劉宇堂、I4B83 黃宸濬、I4A65 林煜鈞</div>
+</div>
+</body>
+</html>
