@@ -2,7 +2,7 @@
 
 大同大學資訊工程學系專題｜純前端 Canvas 實作，零外部相依、零 GPU、零深度學習。
 
-**線上瀏覽：** https://chjun666.github.io/tatung-light-adas/
+**線上瀏覽：** 
 **即時 Demo：** https://chjun666.github.io/tatung-light-adas/demo.html
 
 ## 系統功能
